@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan PKL PT PLN (Persero) UP3 Malang ULP Batu</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --forest-dark: #0b2418;
+      --emerald-deep: #143d29;
+      --sage-mid: #235d3a;
+      --gold-pln: #eab308;
+      --amber-warm: #d97706;
+      --cream-paper: #f7faf8;
+      --ink-dark: #0f291c;
+      --border-soft: #c5dfd0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #06140d;
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink-dark);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Top Navbar (Mode Normal) */
+    #top-bar {
+      width: 100%;
+      height: 44px;
+      background: #081b12;
+      border-bottom: 1px solid rgba(134, 239, 172, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      z-index: 40;
+      color: #dcfce7;
+      font-size: 12.5px;
+    }
+
+    /* Stage Utama Rasio 16:9 dengan Letterbox Gelap */
+    #stage-container {
+      position: relative;
+      width: 100vw;
+      height: calc(100vh - 102px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, #0d281b 0%, #06140d 100%);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    /* Kanvas Slide Utama 1280 x 720 (Rasio 16:9 Terkunci) */
+    #ppt-canvas {
+      width: 1280px;
+      height: 720px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      transform-origin: center center;
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: var(--cream-paper);
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.72),
+        0 0 0 1.5px rgba(134, 239, 172, 0.24);
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       MODE FULLSCREEN: HANYA KANVAS SLIDE 16:9 PADA LAYAR HITAM MURNI
+    ============================================================ */
+    html:fullscreen #top-bar,
+    html:fullscreen #bottom-bar,
+    html:-webkit-full-screen #top-bar,
+    html:-webkit-full-screen #bottom-bar,
+    body.is-fullscreen #top-bar,
+    body.is-fullscreen #bottom-bar {
+      display: none !important;
+    }
+
+    html:fullscreen,
+    html:fullscreen body,
+    html:-webkit-full-screen,
+    html:-webkit-full-screen body,
+    body.is-fullscreen {
+      background-color: #000000 !important;
+    }
+
+    html:fullscreen #stage-container,
+    html:-webkit-full-screen #stage-container,
+    body.is-fullscreen #stage-container {
+      width: 100vw !important;
+      height: 100vh !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #000000 !important;
+    }
+
+    html:fullscreen #ppt-canvas,
+    html:-webkit-full-screen #ppt-canvas,
+    body.is-fullscreen #ppt-canvas {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    /* Zona klik tepi kiri & kanan tak terlihat saat fullscreen */
+    #fs-click-prev,
+    #fs-click-next {
+      display: none;
+    }
+
+    body.is-fullscreen #fs-click-prev,
+    body.is-fullscreen #fs-click-next {
+      display: block;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 15%;
+      z-index: 60;
+      cursor: pointer;
+    }
+
+    body.is-fullscreen #fs-click-prev { left: 0; }
+    body.is-fullscreen #fs-click-next { right: 0; }
+
+    /* ============================================================
+       STYLING SLIDE & TEMA ALAM HIJAU HUTAN + EMAS PLN
+    ============================================================ */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      aspect-ratio: 16 / 9;
+      padding: 32px 48px 34px 48px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background-color: var(--cream-paper);
+      background-image:
+        radial-gradient(circle at 96% 5%, rgba(35, 93, 58, 0.09) 0%, transparent 40%),
+        radial-gradient(circle at 3% 95%, rgba(234, 179, 8, 0.11) 0%, transparent 38%);
+    }
+
+    .slide.active {
+      display: flex;
+      animation: slideFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: scale(0.994); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .slide-dark {
+      background-color: var(--forest-dark);
+      background-image:
+        radial-gradient(circle at 86% 18%, rgba(35, 93, 58, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 12% 88%, rgba(234, 179, 8, 0.16) 0%, transparent 44%),
+        linear-gradient(135deg, #0b2418 0%, #143d29 55%, #0c271a 100%);
+      color: #f7faf8;
+    }
+
+    .slide-header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 2px solid rgba(35, 93, 58, 0.18);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .kicker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background-color: #dcfce7;
+      color: #143d29;
+      border: 1px solid #86efac;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-size: 31px;
+      font-weight: 800;
+      color: var(--forest-dark);
+      line-height: 1.15;
+    }
+
+    .nature-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 15px;
+      padding: 18px 22px;
+      box-shadow: 0 5px 16px rgba(11, 36, 24, 0.05);
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #3a5e4b;
+      padding-top: 7px;
+      margin-top: 8px;
+      border-top: 1px solid rgba(35, 93, 58, 0.16);
+      flex-shrink: 0;
+    }
+
+    .slide-dark .slide-footer {
+      color: #9ecfb6;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      font-size: 16.5px;
+      line-height: 1.44;
+      color: #143324;
+    }
+
+    .bullet-list li .pill-icon {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #dcfce7;
+      color: var(--sage-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Bottom Control Bar (Mode Normal) */
+    #bottom-bar {
+      width: 100%;
+      height: 58px;
+      background: #081b12;
+      border-top: 1px solid rgba(134, 239, 172, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      z-index: 40;
+      color: #e6f4ec;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #143d29;
+      color: #f0fdf4;
+      border: 1px solid rgba(134, 239, 172, 0.28);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #235d3a;
+      border-color: #86efac;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .nav-btn-gold {
+      background: #eab308;
+      border-color: #fef08a;
+      color: #0b2418;
+    }
+
+    .nav-btn-gold:hover {
+      background: #facc15 !important;
+      color: #05110c;
+    }
+
+    .dot-btn {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.26);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot-btn.active {
+      width: 24px;
+      background: #eab308;
+    }
+
+    /* ============================================================
+       PENGATURAN PRINT / EXPORT PDF (16:9 LANDSCAPE)
+    ============================================================ */
+    @media print {
+      @page {
+        size: 16in 9in;
+        margin: 0;
+      }
+      html, body {
+        background: #ffffff !important;
+        overflow: visible !important;
+        height: auto !important;
+        width: auto !important;
+        display: block !important;
+      }
+      #top-bar,
+      #bottom-bar,
+      #fs-click-prev,
+      #fs-click-next {
+        display: none !important;
+      }
+      #stage-container {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        padding: 0 !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+      #ppt-canvas {
+        transform: none !important;
+        width: 1280px !important;
+        height: auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        width: 1280px !important;
+        height: 720px !important;
+        page-break-after: always;
+        break-after: page;
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVBAR (OTOMATIS HILANG SAAT FULLSCREEN) -->
+  <header id="top-bar">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+      <span class="font-extrabold tracking-wide text-white">LAPORAN PKL PT PLN (PERSERO) UP3 MALANG – ULP BATU</span>
+      <span class="hidden md:inline text-emerald-300/80">| Pemeliharaan PHBTR</span>
+    </div>
+    <div class="flex items-center gap-3 text-xs text-emerald-200/90">
+      <span class="hidden sm:inline"><i class="fa-solid fa-display text-yellow-400 mr-1"></i>16:9 (1280×720)</span>
+      <span class="bg-emerald-900 border border-emerald-500/35 px-2.5 py-0.5 rounded font-bold text-yellow-300">
+        Tekan F untuk PPT Layar Penuh
+      </span>
+    </div>
+  </header>
+
+  <!-- ZONA KLIK TEPI KIRI & KANAN UNTUK NAVIGASI SAAT FULLSCREEN -->
+  <div id="fs-click-prev" title="Slide Sebelumnya"></div>
+  <div id="fs-click-next" title="Slide Selanjutnya"></div>
+
+  <!-- STAGE UTAMA 16:9 -->
+  <main id="stage-container">
+    <div id="ppt-canvas">
+
+      <!-- =========================================================
+           SLIDE 1: COVER SLIDE
+      ========================================================== -->
+      <section class="slide slide-dark active" data-slide="1">
+        <!-- Siluet Pegunungan Kota Batu -->
+        <svg viewBox="0 0 1280 250" class="absolute bottom-0 left-0 w-full pointer-events-none opacity-35" preserveAspectRatio="none">
+          <path d="M0,250 L0,160 Q210,75 420,145 T840,110 T1280,150 L1280,250 Z" fill="#235d3a" />
+          <path d="M0,250 L0,195 Q290,130 560,190 T1050,160 T1280,195 L1280,250 Z" fill="#081b12" />
+        </svg>
+
+        <div class="relative z-10 flex items-center justify-between gap-8 flex-1 my-1">
+          <div class="flex-1 flex flex-col justify-center">
+            <div class="inline-flex items-center gap-2 bg-emerald-900/90 border border-emerald-400/35 px-4 py-1.5 rounded-full mb-3.5 w-fit">
+              <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-pulse"></span>
+              <span class="text-[13px] font-extrabold tracking-wider text-yellow-300 uppercase">
+                Presentasi Laporan Praktik Kerja Lapangan (PKL)
+              </span>
+            </div>
+
+            <h1 class="font-heading text-[37px] font-extrabold text-white leading-[1.15] tracking-tight mb-3.5">
+              Pemeliharaan Perangkat Hubung Bagi Tegangan Rendah (<span class="text-yellow-400">PHBTR</span>) pada Jaringan Distribusi Tenaga Listrik
+            </h1>
+
+            <div class="w-28 h-1.5 bg-yellow-400 rounded-full mb-4"></div>
+
+            <!-- Kartu Identitas Lengkap -->
+            <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/30 rounded-2xl p-5 w-full">
+              <div class="grid grid-cols-2 gap-4 text-[14.5px]">
+                <div>
+                  <p class="text-emerald-300 text-xs font-extrabold uppercase tracking-wider">Penyusun &amp; NIS</p>
+                  <p class="text-white font-extrabold text-[17px] mt-0.5">Ken Arya Verisqo Lingga</p>
+                  <p class="text-emerald-100">NIS: 24309/072.049</p>
+                </div>
+                <div>
+                  <p class="text-emerald-300 text-xs font-extrabold uppercase tracking-wider">Kompetensi Keahlian &amp; Sekolah</p>
+                  <p class="text-white font-extrabold text-[16.5px] mt-0.5">Teknik Instalasi Tenaga Listrik</p>
+                  <p class="text-emerald-100">SMKN 1 Singosari • Kepsek: <strong>Sumijah, S.Pd., M.Si.</strong></p>
+                </div>
+                <div>
+                  <p class="text-emerald-300 text-xs font-extrabold uppercase tracking-wider">Tempat &amp; Periode PKL</p>
+                  <p class="text-white font-extrabold text-[15.5px] mt-0.5">PT PLN (Persero) UP3 Malang – ULP Batu</p>
+                  <p class="text-emerald-100">01 Juli – 30 Nov 2026 • MULP: <strong>Redi Ramadhan</strong></p>
+                </div>
+                <div>
+                  <p class="text-emerald-300 text-xs font-extrabold uppercase tracking-wider">Pembimbing PKL</p>
+                  <p class="text-white font-extrabold text-[15px] mt-0.5">Sekolah: <span class="text-yellow-300">Deni Nir Lita Furi, S.Pd.</span></p>
+                  <p class="text-emerald-100">Industri: <strong>Muh Nursyam</strong> (SPV Teknik)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ilustrasi SVG Custom: Gardu Trafo & Panel PHBTR Berlatar Pinus Pegunungan Batu -->
+          <div class="w-[385px] flex-shrink-0">
+            <div class="bg-emerald-950/85 border border-emerald-400/30 rounded-3xl p-4 shadow-2xl">
+              <svg viewBox="0 0 360 345" class="w-full h-auto">
+                <!-- Matahari Pagi -->
+                <circle cx="294" cy="60" r="34" fill="#eab308" opacity="0.22" />
+                <circle cx="294" cy="60" r="20" fill="#eab308" opacity="0.9" />
+                <!-- Bukit Hijau Kota Batu -->
+                <path d="M10,312 Q95,218 190,288 T350,265 L350,332 L10,332 Z" fill="#235d3a" opacity="0.6" />
+                <path d="M10,332 Q140,255 260,308 T350,295 L350,332 Z" fill="#143d29" opacity="0.85" />
+                <!-- Pohon Pinus Alam Kiri & Kanan -->
+                <polygon points="44,244 28,288 60,288" fill="#2d6a4f" />
+                <polygon points="44,222 31,260 57,260" fill="#40916c" />
+                <rect x="41" y="288" width="6" height="24" fill="#78350f" />
+                <polygon points="315,248 301,288 329,288" fill="#2d6a4f" />
+                <polygon points="315,228 304,262 326,262" fill="#52b788" />
+                <rect x="312" y="288" width="6" height="22" fill="#78350f" />
+                <!-- Dua Tiang Beton Gardu Portal -->
+                <rect x="95" y="40" width="12" height="282" rx="3" fill="#cbd5e1" />
+                <rect x="245" y="40" width="12" height="282" rx="3" fill="#cbd5e1" />
+                <!-- Travers & Isolator SUTM 20 kV -->
+                <rect x="75" y="60" width="202" height="8" rx="2" fill="#64748b" />
+                <rect x="115" y="44" width="10" height="16" rx="2" fill="#991b1b" />
+                <rect x="171" y="44" width="10" height="16" rx="2" fill="#991b1b" />
+                <rect x="227" y="44" width="10" height="16" rx="2" fill="#991b1b" />
+                <path d="M15,47 Q65,57 120,47 T232,47 T345,40" fill="none" stroke="#94a3b8" stroke-width="2" />
+                <!-- Dudukan & Trafo Distribusi -->
+                <rect x="85" y="150" width="182" height="8" rx="2" fill="#475569" />
+                <rect x="132" y="97" width="88" height="53" rx="6" fill="#0284c7" stroke="#bae6fd" stroke-width="2" />
+                <line x1="146" y1="105" x2="146" y2="142" stroke="#0369a1" stroke-width="3" />
+                <line x1="161" y1="105" x2="161" y2="142" stroke="#0369a1" stroke-width="3" />
+                <line x1="191" y1="105" x2="191" y2="142" stroke="#0369a1" stroke-width="3" />
+                <line x1="206" y1="105" x2="206" y2="142" stroke="#0369a1" stroke-width="3" />
+                <rect x="148" y="81" width="8" height="16" fill="#7f1d1d" />
+                <rect x="172" y="81" width="8" height="16" fill="#7f1d1d" />
+                <rect x="196" y="81" width="8" height="16" fill="#7f1d1d" />
+                <!-- Box Panel PHBTR -->
+                <rect x="124" y="176" width="104" height="112" rx="8" fill="#f7faf8" stroke="#eab308" stroke-width="3" />
+                <!-- Busbar R-S-T-N -->
+                <rect x="136" y="189" width="80" height="6" rx="2" fill="#ef4444" />
+                <rect x="136" y="200" width="80" height="6" rx="2" fill="#eab308" />
+                <rect x="136" y="211" width="80" height="6" rx="2" fill="#1e293b" />
+                <rect x="136" y="222" width="80" height="6" rx="2" fill="#0284c7" />
+                <!-- 3 Deret NH Fuse -->
+                <rect x="140" y="238" width="18" height="34" rx="3" fill="#fde047" stroke="#b45309" stroke-width="1.5" />
+                <rect x="167" y="238" width="18" height="34" rx="3" fill="#fde047" stroke="#b45309" stroke-width="1.5" />
+                <rect x="194" y="238" width="18" height="34" rx="3" fill="#fde047" stroke="#b45309" stroke-width="1.5" />
+                <polygon points="178,244 172,256 177,256 174,267 183,254 178,254" fill="#dc2626" />
+                <!-- Kabel Outgoing JTR -->
+                <path d="M149,288 L149,326 M176,288 L176,326 M203,288 L203,326" stroke="#eab308" stroke-width="3" stroke-linecap="round" />
+              </svg>
+              <p class="text-center text-xs font-bold text-emerald-200 mt-1">
+                Gardu Portal &amp; Panel PHBTR • Lingkungan Alam Kota Batu
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>PT PLN (Persero) UP3 Malang – ULP Batu • SMKN 1 Singosari</span>
+          <span>Slide 1 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 2: 01. PROFIL TEMPAT PKL
+      ========================================================== -->
+      <section class="slide" data-slide="2">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-building-bolt"></i> 01 • Profil Tempat PKL</div>
+            <h2 class="slide-title">PT PLN (Persero) UP3 Malang – ULP Batu</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-yellow-100 text-amber-900 border border-yellow-300 px-3.5 py-1.5 rounded-lg">
+            UID Jawa Timur • 1 dari 14 ULP Malang Raya
+          </span>
+        </header>
+
+        <div class="grid grid-cols-12 gap-5 flex-1">
+          <!-- Kolom Kiri: Identitas & Sektor Layanan (7 Kolom) -->
+          <div class="col-span-7 flex flex-col gap-4 h-full">
+            <div class="nature-card flex-1 flex flex-col justify-center">
+              <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-location-dot text-yellow-500"></i> Identitas &amp; Wilayah Layanan
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="pill-icon"><i class="fa-solid fa-map-pin"></i></span>
+                  <span><strong>Alamat Kantor:</strong> Jl. Trunojoyo, Songgokerto, Kec. Batu, Kota Batu, Jawa Timur.</span>
+                </li>
+                <li>
+                  <span class="pill-icon"><i class="fa-solid fa-sitemap"></i></span>
+                  <span><strong>Kedudukan Unit:</strong> Unit Layanan Pelanggan (ULP) di bawah UP3 Malang – UID Jawa Timur (1 dari 14 ULP di Malang Raya).</span>
+                </li>
+                <li>
+                  <span class="pill-icon"><i class="fa-solid fa-city"></i></span>
+                  <span><strong>Sektor Pelanggan:</strong> Rumah tangga, pariwisata &amp; perhotelan, perdagangan/bisnis, serta industri wilayah Kota Batu.</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Visi & Misi PLN -->
+            <div class="nature-card bg-emerald-950 text-white border-emerald-800 flex-1 flex flex-col justify-center">
+              <h3 class="font-heading text-lg font-extrabold text-yellow-400 mb-2.5 flex items-center gap-2">
+                <i class="fa-solid fa-compass"></i> Visi &amp; Misi PT PLN (Persero)
+              </h3>
+              <div class="space-y-2.5 text-[15px] text-emerald-100 leading-relaxed">
+                <p><strong class="text-white">Visi:</strong> Menjadi Perusahaan Listrik Terkemuka se-Asia Tenggara dan #1 Pilihan Pelanggan untuk Solusi Energi.</p>
+                <p><strong class="text-white">Misi:</strong> Menjalankan bisnis kelistrikan berorientasi kepuasan pelanggan &amp; anggota perusahaan, menjadikan tenaga listrik pendorong ekonomi, serta menjalankan usaha berwawasan lingkungan.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Fasilitas Fisik & Non-Fisik (5 Kolom) -->
+          <div class="col-span-5 flex flex-col gap-4 h-full">
+            <div class="nature-card border-t-4 border-t-emerald-700 flex-1 flex flex-col justify-center">
+              <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-warehouse text-emerald-700"></i> Fasilitas Fisik Kantor &amp; Teknik
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="pill-icon"><i class="fa-solid fa-check"></i></span>
+                  <span>Ruang pelayanan pelanggan &amp; ruang kerja divisi teknik/admin.</span>
+                </li>
+                <li>
+                  <span class="pill-icon"><i class="fa-solid fa-check"></i></span>
+                  <span>Gudang penyimpanan material jaringan &amp; peralatan kerja K3.</span>
+                </li>
+                <li>
+                  <span class="pill-icon"><i class="fa-solid fa-check"></i></span>
+                  <span>Armada kendaraan operasional HAR &amp; YANDAL siap siaga 24 jam.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="nature-card border-t-4 border-t-yellow-500 flex-1 flex flex-col justify-center">
+              <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-headset text-amber-600"></i> Fasilitas Layanan Non-Fisik
+              </h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="pill-icon"><i class="fa-solid fa-phone-volume"></i></span>
+                  <span><strong>Contact Center PLN 123:</strong> Layanan pengaduan gangguan &amp; informasi pelanggan.</span>
+                </li>
+                <li>
+                  <span class="pill-icon"><i class="fa-solid fa-mobile-screen"></i></span>
+                  <span><strong>Aplikasi PLN Mobile:</strong> Pasang baru, ubah daya, catat meter, &amp; pantau progres gangguan real-time.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 • Profil Tempat PKL – PT PLN (Persero) UP3 Malang ULP Batu</span>
+          <span>Slide 2 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 3: 01. STRUKTUR ORGANISASI & BUDAYA KERJA AKHLAK
+      ========================================================== -->
+      <section class="slide" data-slide="3">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-users-gear"></i> 01 • Struktur Organisasi &amp; Budaya Kerja</div>
+            <h2 class="slide-title">Struktur Organisasi ULP Batu &amp; Core Values AKHLAK</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3.5 py-1.5 rounded-lg border border-emerald-300">
+            Tata Nilai BUMN
+          </span>
+        </header>
+
+        <div class="grid grid-cols-12 gap-5 flex-1">
+          <!-- Kolom Kiri: Bagan Hierarki Organisasi ULP Batu (7 Kolom) -->
+          <div class="col-span-7 nature-card flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-emerald-950 flex items-center gap-2">
+              <i class="fa-solid fa-sitemap text-emerald-700"></i> Hierarki Struktur Organisasi ULP Batu
+            </h3>
+
+            <!-- Level 1: MULP -->
+            <div class="p-3.5 rounded-xl bg-emerald-950 text-white text-center shadow-sm">
+              <p class="text-xs uppercase tracking-wider text-yellow-300 font-bold">Manager ULP Batu (MULP)</p>
+              <p class="font-extrabold text-xl mt-0.5">Redi Ramadhan <span class="text-xs font-normal text-emerald-300">(NIP. 9116414ZY)</span></p>
+            </div>
+
+            <!-- Level 2: 4 Supervisor -->
+            <div class="grid grid-cols-2 gap-3 text-[14px]">
+              <div class="p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-600">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase text-emerald-800">SPV Teknik</span>
+                  <span class="text-[11px] bg-emerald-700 text-white px-2.5 py-0.5 rounded font-bold">Unit PKL</span>
+                </div>
+                <p class="font-extrabold text-[16.5px] text-emerald-950 mt-1">Muh Nursyam</p>
+                <p class="text-slate-700 text-[13.5px] mt-0.5">Staff: <strong>Rizal Prasetyawan</strong></p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-300">
+                <span class="text-xs font-extrabold uppercase text-slate-600">SPV Pelayanan Pelanggan (PP)</span>
+                <p class="font-extrabold text-[16.5px] text-slate-900 mt-1">Agung Rahmat N</p>
+                <p class="text-slate-600 text-[13.5px] mt-0.5">Layanan Niaga &amp; Administrasi</p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-300">
+                <span class="text-xs font-extrabold uppercase text-slate-600">SPV Transaksi Energi (TE)</span>
+                <p class="font-extrabold text-[16.5px] text-slate-900 mt-1">Rizky Kurniawan</p>
+                <p class="text-slate-700 text-[13.5px] mt-0.5">Staff: <strong>Zamzia Mulia R</strong></p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-300">
+                <span class="text-xs font-extrabold uppercase text-amber-800">SPV K3LH &amp; KAM</span>
+                <p class="font-extrabold text-[16.5px] text-amber-950 mt-1">Rahajeng Eka P</p>
+                <p class="text-slate-700 text-[13.5px] mt-0.5">Staff: <strong>M Hafiz</strong></p>
+              </div>
+            </div>
+
+            <!-- Level 3: Officer Kinerja -->
+            <div class="p-3.5 rounded-xl bg-emerald-900/10 border border-emerald-700/25 flex items-center justify-between text-[14.5px]">
+              <span class="font-extrabold text-emerald-950"><i class="fa-solid fa-chart-pie text-emerald-700 mr-2"></i>Officer Kinerja ULP Batu:</span>
+              <span class="font-bold text-emerald-900">Nandung Hadi S &amp; Kharisma Cahya T</span>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: 6 Core Values AKHLAK (5 Kolom) -->
+          <div class="col-span-5 nature-card bg-emerald-950 text-white border-emerald-800 flex flex-col justify-between h-full">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-yellow-400">Budaya Kerja BUMN</span>
+              <h3 class="font-heading text-xl font-extrabold mt-0.5 mb-3">6 Nilai Utama AKHLAK</h3>
+            </div>
+            <div class="flex flex-col justify-between flex-1 gap-2.5 text-[14.5px]">
+              <div class="p-2.5 rounded-xl bg-white/10 border border-emerald-400/25 flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-yellow-400 text-emerald-950 font-extrabold flex items-center justify-center flex-shrink-0">A</span>
+                <div><strong class="text-yellow-300">Amanah:</strong> Memegang teguh kepercayaan yang diberikan.</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/10 border border-emerald-400/25 flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-yellow-400 text-emerald-950 font-extrabold flex items-center justify-center flex-shrink-0">K</span>
+                <div><strong class="text-yellow-300">Kompeten:</strong> Terus belajar &amp; mengembangkan kapabilitas.</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/10 border border-emerald-400/25 flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-yellow-400 text-emerald-950 font-extrabold flex items-center justify-center flex-shrink-0">H</span>
+                <div><strong class="text-yellow-300">Harmonis:</strong> Saling peduli &amp; menghargai perbedaan.</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/10 border border-emerald-400/25 flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-yellow-400 text-emerald-950 font-extrabold flex items-center justify-center flex-shrink-0">L</span>
+                <div><strong class="text-yellow-300">Loyal:</strong> Berdedikasi &amp; mengutamakan kepentingan bangsa.</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/10 border border-emerald-400/25 flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-yellow-400 text-emerald-950 font-extrabold flex items-center justify-center flex-shrink-0">A</span>
+                <div><strong class="text-yellow-300">Adaptif:</strong> Terus berinovasi &amp; antusias hadapi perubahan.</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/10 border border-emerald-400/25 flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-yellow-400 text-emerald-950 font-extrabold flex items-center justify-center flex-shrink-0">K</span>
+                <div><strong class="text-yellow-300">Kolaboratif:</strong> Membangun kerja sama yang sinergis.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 • Struktur Organisasi PT PLN (Persero) ULP Batu &amp; Budaya AKHLAK</span>
+          <span>Slide 3 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 4: 02. TUJUAN & MANFAAT PKL (TANPA LANDASAN HUKUM)
+      ========================================================== -->
+      <section class="slide" data-slide="4">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-bullseye"></i> 02 • Tujuan &amp; Manfaat PKL</div>
+            <h2 class="slide-title">Tujuan Pelaksanaan PKL &amp; Manfaat bagi Tiga Pihak</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3.5 py-1.5 rounded-lg border border-emerald-300">
+            Link &amp; Match SMK – Industri
+          </span>
+        </header>
+
+        <div class="grid grid-cols-12 gap-6 flex-1">
+          <!-- Kolom Kiri: 6 Tujuan Utama Pelaksanaan PKL (6 Kolom) -->
+          <div class="col-span-6 nature-card border-t-4 border-t-emerald-700 flex flex-col justify-between h-full">
+            <h3 class="font-heading text-xl font-extrabold text-emerald-950 flex items-center gap-2">
+              <i class="fa-solid fa-bullseye text-emerald-700"></i> 6 Tujuan Pelaksanaan PKL
+            </h3>
+
+            <div class="flex flex-col justify-between flex-1 gap-2.5 mt-3">
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">1</span>
+                <p class="text-[15.5px] text-slate-800 leading-snug"><strong>Pengalaman Kerja Nyata:</strong> Memberikan pengalaman kerja langsung di lingkungan industri ketenagalistrikan.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">2</span>
+                <p class="text-[15.5px] text-slate-800 leading-snug"><strong>Kompetensi Teknis Distribusi:</strong> Meningkatkan keterampilan pemeliharaan jaringan distribusi &amp; panel PHBTR.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">3</span>
+                <p class="text-[15.5px] text-slate-800 leading-snug"><strong>Penerapan Teori Sekolah:</strong> Mengaplikasikan teori Instalasi Tenaga Listrik sesuai Prosedur Operasional Standar (POS).</p>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">4</span>
+                <p class="text-[15.5px] text-slate-800 leading-snug"><strong>Disiplin &amp; Budaya K3:</strong> Menanamkan sikap disiplin, etos kerja, tanggung jawab, &amp; kepatuhan keselamatan kerja.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">5</span>
+                <p class="text-[15.5px] text-slate-800 leading-snug"><strong>Wawasan Sistem Pelayanan:</strong> Memahami alur pelayanan pelanggan &amp; pemeliharaan keandalan distribusi PLN.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">6</span>
+                <p class="text-[15.5px] text-slate-800 leading-snug"><strong>Kesiapan Memasuki Dunia Kerja:</strong> Membentuk lulusan SMK yang kompeten, adaptif, &amp; siap bersaing di industri.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Manfaat PKL Bagi Siswa, Sekolah, dan Perusahaan (6 Kolom) -->
+          <div class="col-span-6 flex flex-col justify-between gap-4 h-full">
+            <div class="nature-card border-l-4 border-l-emerald-700 flex-1 flex flex-col justify-center">
+              <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-1.5 flex items-center gap-2">
+                <i class="fa-solid fa-user-graduate text-emerald-700"></i> Manfaat Bagi Siswa (Peserta Didik)
+              </h3>
+              <p class="text-[16px] text-slate-700 leading-relaxed">
+                Memperoleh pengalaman kerja nyata di PT PLN (Persero), menguasai pemeliharaan panel PHBTR, perakitan penghalang binatang, penggunaan alat ukur kelistrikan, serta membentuk mental kerja yang disiplin dan mengutamakan K3.
+              </p>
+            </div>
+
+            <div class="nature-card border-l-4 border-l-yellow-500 flex-1 flex flex-col justify-center">
+              <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-1.5 flex items-center gap-2">
+                <i class="fa-solid fa-school text-amber-600"></i> Manfaat Bagi Sekolah (SMKN 1 Singosari)
+              </h3>
+              <p class="text-[16px] text-slate-700 leading-relaxed">
+                Mempererat hubungan kemitraan strategis dengan PT PLN (Persero) UP3 Malang – ULP Batu serta menjadi bahan evaluasi penyelarasan kurikulum keahlian Teknik Instalasi Tenaga Listrik sesuai kebutuhan industri terkini.
+              </p>
+            </div>
+
+            <div class="nature-card border-l-4 border-l-emerald-700 bg-emerald-950 text-white flex-1 flex flex-col justify-center">
+              <h3 class="font-heading text-lg font-extrabold text-yellow-400 mb-1.5 flex items-center gap-2">
+                <i class="fa-solid fa-building-bolt"></i> Manfaat Bagi Perusahaan (PLN ULP Batu)
+              </h3>
+              <p class="text-[16px] text-emerald-100 leading-relaxed">
+                Mendapatkan dukungan tenaga teknis dalam kegiatan pemeliharaan preventif panel PHBTR, pembuatan &amp; pemasangan penghalang binatang JTR, inspeksi aset gardu distribusi, serta pelayanan administrasi pelanggan.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 • Tujuan Pelaksanaan PKL &amp; Manfaat bagi Siswa, Sekolah, dan Perusahaan</span>
+          <span>Slide 4 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 5: 02. KESELAMATAN & KESEHATAN KERJA (K3) STANDAR PLN
+      ========================================================== -->
+      <section class="slide" data-slide="5">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-helmet-safety"></i> 02 • Keselamatan &amp; Kesehatan Kerja (K3)</div>
+            <h2 class="slide-title">Penerapan K3L &amp; 6 Alat Pelindung Diri (APD) Wajib PLN</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-emerald-950 text-yellow-300 px-3.5 py-1.5 rounded-lg">
+            Zero Accident • “Tiada yang Lebih Penting dari Jiwa Manusia”
+          </span>
+        </header>
+
+        <div class="flex flex-col gap-4 flex-1">
+          <!-- Banner Prosedur K3L & KAM -->
+          <div class="nature-card bg-emerald-950 text-white border-emerald-800 py-3.5 px-5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-yellow-400 text-emerald-950 flex items-center justify-center text-xl flex-shrink-0">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div>
+                <p class="font-heading text-base font-extrabold text-yellow-300">Penerapan K3L &amp; KAM di PT PLN (Persero) ULP Batu</p>
+                <p class="text-[15px] text-emerald-100 mt-0.5">
+                  Wajib mengikuti <strong>Safety Briefing</strong>, identifikasi bahaya (IBPR), verifikasi bebas tegangan, serta larangan menyentuh bagian bertegangan tanpa petugas berwenang.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid 6 APD Wajib & Standarnya -->
+          <div class="grid grid-cols-3 gap-4 flex-1">
+            <div class="nature-card border-l-4 border-l-yellow-500 flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-heading text-[17px] font-extrabold text-emerald-950">1. Safety Helmet</span>
+                <span class="text-xs font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded">SNI / EN 397</span>
+              </div>
+              <p class="text-[15px] text-slate-700 leading-relaxed">
+                Melindungi kepala dari benturan benda keras, kejatuhan material tiang, &amp; isolasi tegangan rendah.
+              </p>
+            </div>
+
+            <div class="nature-card border-l-4 border-l-emerald-700 flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-heading text-[17px] font-extrabold text-emerald-950">2. Safety Shoes Isolasi</span>
+                <span class="text-xs font-extrabold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded">IEC 50321-1</span>
+              </div>
+              <p class="text-[15px] text-slate-700 leading-relaxed">
+                Sol dielektrik anti-listrik, anti-selip, dan pelindung ujung kaki dari benda berat di area gardu.
+              </p>
+            </div>
+
+            <div class="nature-card border-l-4 border-l-yellow-500 flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-heading text-[17px] font-extrabold text-emerald-950">3. Safety Gloves Isolasi</span>
+                <span class="text-xs font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded">IEC 60903</span>
+              </div>
+              <p class="text-[15px] text-slate-700 leading-relaxed">
+                Sarung tangan karet isolasi tegangan dilengkapi <em>leather protector</em> pelindung mekanis.
+              </p>
+            </div>
+
+            <div class="nature-card border-l-4 border-l-emerald-700 flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-heading text-[17px] font-extrabold text-emerald-950">4. Safety Vest Reflektif</span>
+                <span class="text-xs font-extrabold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded">EN ISO 20471</span>
+              </div>
+              <p class="text-[15px] text-slate-700 leading-relaxed">
+                Rompi visibilitas tinggi dengan pita pemantul cahaya agar pekerja mudah terlihat di tepi jalan.
+              </p>
+            </div>
+
+            <div class="nature-card border-l-4 border-l-yellow-500 flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-heading text-[17px] font-extrabold text-emerald-950">5. Safety Glasses</span>
+                <span class="text-xs font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded">EN 166</span>
+              </div>
+              <p class="text-[15px] text-slate-700 leading-relaxed">
+                Melindungi mata dari percikan busur api listrik (<em>arc flash</em>), debu panel, &amp; serpihan ranting.
+              </p>
+            </div>
+
+            <div class="nature-card border-l-4 border-l-emerald-700 flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-heading text-[17px] font-extrabold text-emerald-950">6. Full Body Harness</span>
+                <span class="text-xs font-extrabold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded">EN 361</span>
+              </div>
+              <p class="text-[15px] text-slate-700 leading-relaxed">
+                Sabuk pengaman tubuh penuh beserta <em>lanyard</em> untuk pekerjaan pemeliharaan pada ketinggian tiang.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 • Keselamatan &amp; Kesehatan Kerja (K3) Standar PT PLN (Persero)</span>
+          <span>Slide 5 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 6: 03. SISTEM DISTRIBUSI & PRINSIP KERJA PHBTR
+      ========================================================== -->
+      <section class="slide" data-slide="6">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-diagram-project"></i> 03 • Sistem Distribusi &amp; Prinsip Kerja PHBTR</div>
+            <h2 class="slide-title">Alur Penyaluran Daya &amp; 5 Fungsi Utama PHBTR</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3.5 py-1.5 rounded-lg border border-emerald-300">
+            SUTM 20 kV → JTR 380/220 V
+          </span>
+        </header>
+
+        <div class="flex flex-col gap-4 flex-1">
+          <!-- Diagram Single-Line Power Flow SVG -->
+          <div class="nature-card bg-emerald-950 text-white border-emerald-800 py-3.5 px-5">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-yellow-400 mb-2">
+              Single-Line Diagram Alur Penyaluran Energi Listrik
+            </p>
+            <svg viewBox="0 0 1120 115" class="w-full h-auto">
+              <!-- 1. SUTM 20 kV -->
+              <rect x="4" y="20" width="118" height="62" rx="10" fill="#143d29" stroke="#86efac" stroke-width="1.8" />
+              <text x="63" y="47" text-anchor="middle" fill="#fde047" font-size="12" font-weight="800">SUTM 20 kV</text>
+              <text x="63" y="65" text-anchor="middle" fill="#dcfce7" font-size="10.5">Tegangan Menengah</text>
+              <line x1="122" y1="51" x2="146" y2="51" stroke="#eab308" stroke-width="3" />
+              <polygon points="146,51 138,46 138,56" fill="#eab308" />
+
+              <!-- 2. Trafo Distribusi -->
+              <rect x="148" y="20" width="122" height="62" rx="10" fill="#0284c7" stroke="#bae6fd" stroke-width="1.8" />
+              <text x="209" y="47" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">TRAFO DISTRIBUSI</text>
+              <text x="209" y="65" text-anchor="middle" fill="#e0f2fe" font-size="10.5">Step-Down 400/231 V</text>
+              <line x1="270" y1="51" x2="294" y2="51" stroke="#eab308" stroke-width="3" />
+              <polygon points="294,51 286,46 286,56" fill="#eab308" />
+
+              <!-- 3. Kabel Incoming -->
+              <rect x="296" y="20" width="114" height="62" rx="10" fill="#143d29" stroke="#86efac" stroke-width="1.8" />
+              <text x="353" y="47" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">KABEL INCOMING</text>
+              <text x="353" y="65" text-anchor="middle" fill="#dcfce7" font-size="10.5">Suplai Masuk Panel</text>
+              <line x1="410" y1="51" x2="434" y2="51" stroke="#eab308" stroke-width="3" />
+              <polygon points="434,51 426,46 426,56" fill="#eab308" />
+
+              <!-- Kotak Putus-Putus Area PHBTR -->
+              <rect x="432" y="6" width="416" height="94" rx="14" fill="none" stroke="#eab308" stroke-width="1.8" stroke-dasharray="6,4" />
+              <text x="640" y="112" text-anchor="middle" fill="#fde047" font-size="11" font-weight="800">PERANGKAT HUBUNG BAGI TEGANGAN RENDAH (PHBTR)</text>
+
+              <!-- 4. Saklar Utama -->
+              <rect x="442" y="20" width="116" height="62" rx="10" fill="#1e293b" stroke="#eab308" stroke-width="1.8" />
+              <text x="500" y="47" text-anchor="middle" fill="#fde047" font-size="11.5" font-weight="800">SAKLAR UTAMA</text>
+              <text x="500" y="65" text-anchor="middle" fill="#e2e8f0" font-size="10.5">Pemutus Beban</text>
+              <line x1="558" y1="51" x2="580" y2="51" stroke="#eab308" stroke-width="3" />
+              <polygon points="580,51 572,46 572,56" fill="#eab308" />
+
+              <!-- 5. Busbar R-S-T-N -->
+              <rect x="582" y="20" width="116" height="62" rx="10" fill="#143d29" stroke="#eab308" stroke-width="1.8" />
+              <text x="640" y="47" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">BUSBAR R-S-T-N</text>
+              <text x="640" y="65" text-anchor="middle" fill="#dcfce7" font-size="10.5">Rel Pembagi Fasa</text>
+              <line x1="698" y1="51" x2="720" y2="51" stroke="#eab308" stroke-width="3" />
+              <polygon points="720,51 712,46 712,56" fill="#eab308" />
+
+              <!-- 6. NH Fuse -->
+              <rect x="722" y="20" width="116" height="62" rx="10" fill="#b45309" stroke="#fde047" stroke-width="1.8" />
+              <text x="780" y="47" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">NH FUSE</text>
+              <text x="780" y="65" text-anchor="middle" fill="#fef3c7" font-size="10.5">Pengaman Jurusan</text>
+              <line x1="838" y1="51" x2="864" y2="51" stroke="#eab308" stroke-width="3" />
+              <polygon points="864,51 856,46 856,56" fill="#eab308" />
+
+              <!-- 7. Kabel Outgoing -->
+              <rect x="866" y="20" width="112" height="62" rx="10" fill="#143d29" stroke="#86efac" stroke-width="1.8" />
+              <text x="922" y="47" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">OUTGOING</text>
+              <text x="922" y="65" text-anchor="middle" fill="#dcfce7" font-size="10.5">Kabel Keluar Line</text>
+              <line x1="978" y1="51" x2="1000" y2="51" stroke="#eab308" stroke-width="3" />
+              <polygon points="1000,51 992,46 992,56" fill="#eab308" />
+
+              <!-- 8. JTR Pelanggan -->
+              <rect x="1002" y="20" width="114" height="62" rx="10" fill="#15803d" stroke="#bbf7d0" stroke-width="1.8" />
+              <text x="1059" y="47" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">JTR PELANGGAN</text>
+              <text x="1059" y="65" text-anchor="middle" fill="#dcfce7" font-size="10.5">380 V / 220 V</text>
+            </svg>
+          </div>
+
+          <!-- Pengertian & 5 Fungsi Utama PHBTR -->
+          <div class="grid grid-cols-12 gap-5 flex-1">
+            <div class="col-span-5 nature-card border-l-4 border-l-emerald-700 flex flex-col justify-center">
+              <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-2.5 flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-yellow-500"></i> Pengertian PHBTR
+              </h3>
+              <p class="text-[16px] text-slate-700 leading-relaxed">
+                <strong>Perangkat Hubung Bagi Tegangan Rendah (PHBTR)</strong> adalah panel listrik pada gardu distribusi yang menerima suplai daya dari sisi sekunder transformator untuk disalurkan dan diamankan menuju beberapa jurusan Jaringan Tegangan Rendah (JTR).
+              </p>
+            </div>
+
+            <div class="col-span-7 nature-card border-l-4 border-l-yellow-500 flex flex-col justify-center">
+              <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-2.5 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-emerald-700"></i> 5 Fungsi Utama PHBTR
+              </h3>
+              <div class="grid grid-cols-2 gap-2.5 text-[14.5px]">
+                <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 leading-snug">
+                  <strong>1. Membagi Daya:</strong> Mendistribusikan arus listrik secara merata ke beberapa line/jurusan JTR.
+                </div>
+                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 leading-snug">
+                  <strong>2. Melindungi Jaringan:</strong> Mengamankan instalasi dari beban lebih (<em>overload</em>) &amp; hubung singkat.
+                </div>
+                <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 leading-snug">
+                  <strong>3. Menghubung &amp; Memutus:</strong> Mengendalikan penyaluran listrik via saklar utama &amp; NH Fuse.
+                </div>
+                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 leading-snug">
+                  <strong>4. Mengatur Jaringan:</strong> Mengatur pembebanan antar fasa R, S, dan T agar tetap seimbang.
+                </div>
+                <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 col-span-2 leading-snug">
+                  <strong>5. Memudahkan Pemeliharaan:</strong> Mempermudah isolasi per jurusan saat inspeksi, perbaikan, atau perawatan gardu.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 • Sistem Distribusi &amp; Prinsip Kerja PHBTR</span>
+          <span>Slide 6 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 7: 03. KONSTRUKSI, JENIS & 12 KOMPONEN UTAMA PHBTR
+      ========================================================== -->
+      <section class="slide" data-slide="7">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-microchip"></i> 03 • Konstruksi, Jenis &amp; Komponen PHBTR</div>
+            <h2 class="slide-title">Jenis Konstruksi &amp; 12 Komponen Utama PHBTR</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3.5 py-1.5 rounded-lg border border-emerald-300">
+            Spesifikasi Peralatan Gardu
+          </span>
+        </header>
+
+        <div class="grid grid-cols-12 gap-4 flex-1">
+          <!-- Kolom Kiri: Perbandingan 2 Jenis PHBTR (4 Kolom) -->
+          <div class="col-span-4 flex flex-col gap-4 h-full">
+            <div class="nature-card border-t-4 border-t-emerald-700 flex-1 flex flex-col justify-center">
+              <span class="text-xs font-extrabold uppercase bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded w-fit">Jenis 01</span>
+              <h3 class="font-heading text-lg font-extrabold text-emerald-950 mt-2 mb-2">PHBTR Pasangan Dalam</h3>
+              <ul class="bullet-list">
+                <li><span class="pill-icon"><i class="fa-solid fa-building"></i></span><span class="text-[15px]">Terpasang di ruang tertutup (gardu beton, tembok, atau kios).</span></li>
+                <li><span class="pill-icon"><i class="fa-solid fa-shield"></i></span><span class="text-[15px]">Terlindung langsung dari hujan &amp; panas, ukuran lebih besar.</span></li>
+              </ul>
+            </div>
+
+            <div class="nature-card border-t-4 border-t-yellow-500 flex-1 flex flex-col justify-center">
+              <span class="text-xs font-extrabold uppercase bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded w-fit">Jenis 02</span>
+              <h3 class="font-heading text-lg font-extrabold text-emerald-950 mt-2 mb-2">PHBTR Pasangan Luar</h3>
+              <ul class="bullet-list">
+                <li><span class="pill-icon"><i class="fa-solid fa-tower-broadcast"></i></span><span class="text-[15px]">Terpasang di area terbuka pada tiang gardu portal atau cantol.</span></li>
+                <li><span class="pill-icon"><i class="fa-solid fa-cloud-sun-rain"></i></span><span class="text-[15px]">Box pelat baja tahan cuaca (<em>weatherproof</em>), berventilasi &amp; terkunci rapat.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: 12 Komponen Utama PHBTR (8 Kolom) -->
+          <div class="col-span-8 nature-card flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-emerald-700"></i> 12 Komponen Utama Panel PHBTR
+            </h3>
+
+            <div class="grid grid-cols-3 gap-2.5 flex-1 text-[14px]">
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col justify-center">
+                <strong class="text-emerald-950">1. Busbar (Rel Pembagi)</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Batang tembaga pembagi fasa R, S, T, &amp; Netral.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 flex flex-col justify-center">
+                <strong class="text-amber-950">2. NH Fuse</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Pengaman lebur arus lebih &amp; hubung singkat.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 flex flex-col justify-center">
+                <strong class="text-amber-950">3. Fuse Base (Dudukan)</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Penjepit dudukan NH Fuse terhubung busbar.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col justify-center">
+                <strong class="text-emerald-950">4. Saklar Utama</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Pemutus &amp; penghubung suplai utama trafo.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col justify-center">
+                <strong class="text-emerald-950">5. Isolator Penopang</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Penyangga busbar agar terisolasi dari bodi.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col justify-center">
+                <strong class="text-emerald-950">6. Kabel Incoming</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Kabel masuk dari sekunder trafo ke panel.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col justify-center">
+                <strong class="text-emerald-950">7. Kabel Outgoing</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Kabel keluar NH Fuse menuju JTR pelanggan.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col justify-center">
+                <strong class="text-emerald-950">8. Terminal / Sepatu Kabel</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Penyambung ujung kabel agar kontak kencang.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 flex flex-col justify-center">
+                <strong class="text-amber-950">9. Grounding (Pembumian)</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Penyalur arus bocor ke tanah demi proteksi.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col justify-center">
+                <strong class="text-emerald-950">10. Box / Rumah Panel</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Pelindung komponen dari debu, air, &amp; cuaca.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-sky-50/90 border border-sky-200 flex flex-col justify-center">
+                <strong class="text-sky-950">11. Alat Ukur (A &amp; V)</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Amperemeter &amp; voltmeter pemantau beban.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-sky-50/90 border border-sky-200 flex flex-col justify-center">
+                <strong class="text-sky-950">12. Single Line Diagram</strong>
+                <p class="text-slate-700 mt-0.5 leading-snug">Peta skema jurusan pada pintu panel PHBTR.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 • Konstruksi, Jenis &amp; 12 Komponen Utama PHBTR</span>
+          <span>Slide 7 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 8: 03. GANGGUAN PADA PHBTR & TUJUAN PEMELIHARAAN
+      ========================================================== -->
+      <section class="slide" data-slide="8">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-triangle-exclamation"></i> 03 • Gangguan &amp; Urgensi Pemeliharaan</div>
+            <h2 class="slide-title">6 Potensi Gangguan PHBTR &amp; 6 Tujuan Pemeliharaan Berkala</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-amber-100 text-amber-900 px-3.5 py-1.5 rounded-lg border border-amber-300">
+            Preventive Maintenance
+          </span>
+        </header>
+
+        <div class="grid grid-cols-2 gap-5 flex-1">
+          <!-- Kolom Kiri: 6 Potensi Gangguan pada PHBTR -->
+          <div class="nature-card border-t-4 border-t-amber-600 flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-amber-950 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-bolt-lightning text-amber-600"></i> 6 Potensi Gangguan pada PHBTR
+            </h3>
+            <div class="flex flex-col justify-between flex-1 gap-2 text-[14.5px]">
+              <div class="p-2.5 rounded-xl bg-amber-50/75 border border-amber-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">1</span>
+                <span><strong>Hubung Singkat:</strong> Kontak antar fasa atau ke bodi panel memicu putusnya NH Fuse.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/75 border border-amber-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">2</span>
+                <span><strong>Beban Lebih (Overload):</strong> Arus beban melampaui kapasitas NH Fuse sehingga sekering lebur.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/75 border border-amber-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">3</span>
+                <span><strong>Sambungan Longgar / Hotspot:</strong> Baut terminal kendor menyebabkan percikan api &amp; panas lokal.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/75 border border-amber-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">4</span>
+                <span><strong>Penumpukan Debu &amp; Lembap:</strong> Menurunkan tahanan isolasi isolator dan memicu arus bocor.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/75 border border-amber-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">5</span>
+                <span><strong>Gangguan Binatang:</strong> Tikus, cicak, atau serangga masuk celah kabel lalu menyentuh busbar aktif.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/75 border border-amber-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">6</span>
+                <span><strong>Korosi Komponen:</strong> Karat pada kontak logam, fuse base, &amp; box panel akibat cuaca lembap.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: 6 Tujuan Pemeliharaan Berkala -->
+          <div class="nature-card border-t-4 border-t-emerald-700 bg-emerald-50/30 flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-shield-virus text-emerald-700"></i> 6 Tujuan Pemeliharaan Berkala PHBTR
+            </h3>
+            <div class="flex flex-col justify-between flex-1 gap-2 text-[14.5px]">
+              <div class="p-2.5 rounded-xl bg-white border border-emerald-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">1</span>
+                <span><strong>Menjaga Kebersihan Panel:</strong> Membersihkan dalam &amp; luar panel agar kondisi komponen terpantau jelas.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-emerald-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">2</span>
+                <span><strong>Mencegah Penumpukan Debu:</strong> Menghilangkan lapisan debu busbar &amp; isolator sebelum memicu kegagalan isolasi.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-emerald-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">3</span>
+                <span><strong>Deteksi Dini Kerusakan:</strong> Menemukan gejala panas berlebih atau kontak aus sejak awal sebelum padam.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-emerald-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">4</span>
+                <span><strong>Mencegah Binatang Masuk:</strong> Menutup jalur rambat kabel TR menggunakan penghalang binatang berjaring.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-emerald-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">5</span>
+                <span><strong>Memperpanjang Usia Komponen:</strong> Pelumasan <em>grease</em> NH Fuse mencegah oksidasi sehingga umur pakai lebih lama.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-emerald-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">6</span>
+                <span><strong>Menjaga Keandalan Distribusi:</strong> Menjamin kontinuitas &amp; mutu tegangan pasokan listrik pelanggan ULP Batu.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 • Potensi Gangguan pada PHBTR &amp; Tujuan Pemeliharaan Berkala</span>
+          <span>Slide 8 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 9: 04. PEMELIHARAAN PANEL PHBTR — PERSIAPAN & TAHAP 1–5
+      ========================================================== -->
+      <section class="slide" data-slide="9">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-gears"></i> 04 • Pemeliharaan Panel PHBTR (Bagian 1)</div>
+            <h2 class="slide-title">Persiapan Alat &amp; Langkah Pemeliharaan PHBTR (Tahap 1–5)</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3.5 py-1.5 rounded-lg border border-emerald-300">
+            Isolasi Sumber &amp; Perawatan Kontak
+          </span>
+        </header>
+
+        <div class="grid grid-cols-12 gap-5 flex-1">
+          <!-- Kiri: Daftar Alat & Bahan (5 Kolom) -->
+          <div class="col-span-5 nature-card bg-emerald-950 text-white border-emerald-800 flex flex-col justify-between h-full">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-yellow-400">Kelengkapan Kerja</span>
+              <h3 class="font-heading text-xl font-extrabold mt-0.5 mb-3">Alat &amp; Bahan Pemeliharaan</h3>
+              <ul class="space-y-3 text-[15px] text-emerald-50">
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-helmet-safety text-yellow-400 mt-1"></i>
+                  <span><strong>APD Lengkap Standar PLN:</strong> Helm, sarung tangan isolasi, sepatu safety, rompi reflektif, &amp; kacamata.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-wand-magic-sparkles text-yellow-400 mt-1"></i>
+                  <span><strong>Stick FCO (Telescopic Stick):</strong> Tongkat isolasi untuk melepas &amp; memasang FCO oleh petugas berwenang.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-brush text-yellow-400 mt-1"></i>
+                  <span><strong>Kuas &amp; Capi (Kain Lap Bersih):</strong> Membersihkan debu membandel pada busbar, NH Fuse, &amp; bodi panel.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-droplet text-yellow-400 mt-1"></i>
+                  <span><strong>Grease Khusus Kontak Listrik:</strong> Melapisi pisau kontak NH Fuse agar tidak teroksidasi.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-gauge text-yellow-400 mt-1"></i>
+                  <span><strong>Tang Ampere &amp; Material Penghalang:</strong> Clamp meter ukur arus beban serta jaring &amp; kabel TR bekas.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="pt-3 border-t border-emerald-700/80 text-[13.5px] text-yellow-300 font-bold">
+              <i class="fa-solid fa-circle-info mr-1.5"></i>Tahap 1–5 fokus pada pengamanan tegangan &amp; perawatan NH Fuse.
+            </div>
+          </div>
+
+          <!-- Kanan: Tahap 1 sampai 5 (7 Kolom) -->
+          <div class="col-span-7 nature-card flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-list-ol text-emerald-700"></i> Tahap 1 – 5: Pengamanan Sumber &amp; Perawatan NH Fuse
+            </h3>
+
+            <div class="flex flex-col justify-between flex-1 gap-2.5 text-[14.5px]">
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">1</span>
+                <div>
+                  <p class="font-extrabold text-emerald-950 text-[16px]">Briefing &amp; Pembagian Tugas K3</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Briefing keselamatan, doa bersama, pembagian peran kerja, &amp; pengecekan kondisi gardu.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">2</span>
+                <div>
+                  <p class="font-extrabold text-emerald-950 text-[16px]">Pemakaian APD Standar PLN</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Seluruh personel wajib mengenakan helm, sarung tangan isolasi, sepatu safety, &amp; rompi K3.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-amber-600 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">3</span>
+                <div>
+                  <p class="font-extrabold text-amber-950 text-[16px]">Pengamanan / Pelepasan FCO dengan Stick</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Dilakukan khusus oleh <strong>petugas PLN berwenang</strong> memakai stick isolasi untuk memutus suplai TM.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-amber-600 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">4</span>
+                <div>
+                  <p class="font-extrabold text-amber-950 text-[16px]">Mematikan Saklar Utama Panel PHBTR</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Mengubah posisi saklar utama ke kondisi <strong>OFF</strong> agar busbar &amp; jurusan benar-benar bebas tegangan.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">5</span>
+                <div>
+                  <p class="font-extrabold text-emerald-950 text-[16px]">Pelepasan, Pembersihan &amp; Pemberian Grease NH Fuse</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Melepas NH Fuse, membersihkan pisau kontak, lalu mengoleskan <em>grease</em> pelindung konduktivitas.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 • Pemeliharaan Panel PHBTR – Persiapan Alat &amp; Tahap 1–5</span>
+          <span>Slide 9 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 10: 04. PEMELIHARAAN PANEL PHBTR — TAHAP 6–10
+      ========================================================== -->
+      <section class="slide" data-slide="10">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-gauge-high"></i> 04 • Pemeliharaan Panel PHBTR (Bagian 2)</div>
+            <h2 class="slide-title">Pembersihan Menyeluruh, Penormalan &amp; Pengukuran (Tahap 6–10)</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-sky-100 text-sky-900 px-3.5 py-1.5 rounded-lg border border-sky-300">
+            Verifikasi Parameter R-S-T-N
+          </span>
+        </header>
+
+        <div class="grid grid-cols-12 gap-5 flex-1">
+          <!-- Kiri: Tahap 6 sampai 10 (7 Kolom) -->
+          <div class="col-span-7 nature-card flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-emerald-700"></i> Tahap 6 – 10: Pembersihan Panel &amp; Pengukuran Beban
+            </h3>
+
+            <div class="flex flex-col justify-between flex-1 gap-2.5 text-[14.5px]">
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">6</span>
+                <div>
+                  <p class="font-extrabold text-emerald-950 text-[16px]">Pembersihan Kabel Bagian Line</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Membersihkan debu, sarang serangga, &amp; kotoran menempel pada kabel incoming maupun outgoing.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">7</span>
+                <div>
+                  <p class="font-extrabold text-emerald-950 text-[16px]">Pembersihan Bagian Dalam &amp; Luar Box Panel</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Menyapu busbar, isolator, fuse base, &amp; pintu panel memakai kuas khusus serta capi/lap kering.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-amber-600 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">8</span>
+                <div>
+                  <p class="font-extrabold text-amber-950 text-[16px]">Pemasangan Kembali NH Fuse Sesuai Jurusan</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Memasang kembali setiap NH Fuse ke dudukan fuse base masing-masing line dengan presisi.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-amber-600 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">9</span>
+                <div>
+                  <p class="font-extrabold text-amber-950 text-[16px]">Pemasangan Kembali FCO &amp; Aktivasi Saklar Utama</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Dilakukan oleh <strong>petugas PLN berwenang</strong> setelah memastikan seluruh personel pada jarak aman.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-sky-50 border border-sky-300 flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-sky-700 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0">10</span>
+                <div>
+                  <p class="font-extrabold text-sky-950 text-[16px]">Pengukuran &amp; Pencatatan Tegangan serta Arus (R, S, T, N)</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Mengukur tegangan &amp; arus beban tiap line menggunakan <strong>voltmeter &amp; tang ampere</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanan: Ilustrasi SVG Panel Internal PHBTR & Pengukuran Tang Ampere (5 Kolom) -->
+          <div class="col-span-5 nature-card bg-emerald-950 text-white border-emerald-800 flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-yellow-400">
+              Visualisasi Pengukuran Tang Ampere
+            </h3>
+            <svg viewBox="0 0 340 265" class="w-full h-auto rounded-xl bg-emerald-900/65 p-2.5 border border-emerald-500/30 my-auto">
+              <!-- Box Panel PHBTR Terbuka -->
+              <rect x="24" y="16" width="184" height="232" rx="10" fill="#f8fafc" stroke="#eab308" stroke-width="2.5" />
+              <text x="116" y="34" text-anchor="middle" fill="#0b2418" font-size="10" font-weight="800">PANEL PHBTR NORMAL</text>
+
+              <!-- 4 Busbar R S T N -->
+              <rect x="40" y="46" width="152" height="8" rx="2" fill="#ef4444" />
+              <text x="33" y="53" text-anchor="end" fill="#dc2626" font-size="8.5" font-weight="800">R</text>
+              <rect x="40" y="60" width="152" height="8" rx="2" fill="#eab308" />
+              <text x="33" y="67" text-anchor="end" fill="#ca8a04" font-size="8.5" font-weight="800">S</text>
+              <rect x="40" y="74" width="152" height="8" rx="2" fill="#1e293b" />
+              <text x="33" y="81" text-anchor="end" fill="#1e293b" font-size="8.5" font-weight="800">T</text>
+              <rect x="40" y="88" width="152" height="8" rx="2" fill="#0284c7" />
+              <text x="33" y="95" text-anchor="end" fill="#0284c7" font-size="8.5" font-weight="800">N</text>
+
+              <!-- 3 NH Fuse -->
+              <rect x="48" y="112" width="32" height="52" rx="4" fill="#fde047" stroke="#b45309" stroke-width="1.5" />
+              <text x="64" y="141" text-anchor="middle" fill="#78350f" font-size="8.5" font-weight="800">NH-R</text>
+              <rect x="98" y="112" width="32" height="52" rx="4" fill="#fde047" stroke="#b45309" stroke-width="1.5" />
+              <text x="114" y="141" text-anchor="middle" fill="#78350f" font-size="8.5" font-weight="800">NH-S</text>
+              <rect x="148" y="112" width="32" height="52" rx="4" fill="#fde047" stroke="#b45309" stroke-width="1.5" />
+              <text x="164" y="141" text-anchor="middle" fill="#78350f" font-size="8.5" font-weight="800">NH-T</text>
+
+              <!-- Kabel Outgoing R S T N ke Bawah -->
+              <line x1="64" y1="164" x2="64" y2="238" stroke="#ef4444" stroke-width="4" />
+              <line x1="114" y1="164" x2="114" y2="238" stroke="#eab308" stroke-width="4" />
+              <line x1="164" y1="164" x2="164" y2="238" stroke="#1e293b" stroke-width="4" />
+              <line x1="188" y1="96" x2="188" y2="238" stroke="#0284c7" stroke-width="3.5" />
+
+              <!-- Clamp / Rahang Tang Ampere Menjepit Fasa T -->
+              <ellipse cx="164" cy="200" rx="18" ry="12" fill="none" stroke="#dc2626" stroke-width="4" />
+              <line x1="182" y1="200" x2="216" y2="200" stroke="#dc2626" stroke-width="4" />
+
+              <!-- Bodi Tang Ampere Digital -->
+              <rect x="216" y="134" width="104" height="114" rx="12" fill="#eab308" stroke="#fef08a" stroke-width="2" />
+              <rect x="228" y="148" width="80" height="36" rx="5" fill="#0f291c" />
+              <text x="268" y="171" text-anchor="middle" fill="#4ade80" font-size="14" font-weight="800">142.5 A</text>
+              <circle cx="268" cy="206" r="14" fill="#1e293b" />
+              <line x1="268" y1="194" x2="268" y2="218" stroke="#eab308" stroke-width="3" />
+              <text x="268" y="236" text-anchor="middle" fill="#0b2418" font-size="8.5" font-weight="800">CLAMP METER</text>
+
+              <!-- Kotak Info Hasil Ukur -->
+              <rect x="216" y="22" width="104" height="96" rx="10" fill="#143d29" stroke="#86efac" stroke-width="1.5" />
+              <text x="268" y="42" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="800">PARAMETER UKUR</text>
+              <text x="268" y="60" text-anchor="middle" fill="#ffffff" font-size="9">• Arus R, S, T, N</text>
+              <text x="268" y="76" text-anchor="middle" fill="#ffffff" font-size="9">• Tegangan Fasa-N</text>
+              <text x="268" y="92" text-anchor="middle" fill="#ffffff" font-size="9">• Tegangan Fasa-Fasa</text>
+              <text x="268" y="108" text-anchor="middle" fill="#86efac" font-size="8.5" font-weight="700">Dicatat ke Form HAR</text>
+            </svg>
+            <p class="text-[14.5px] text-emerald-100 leading-relaxed">
+              <strong>Tujuan Pengukuran:</strong> Memastikan keseimbangan beban antar fasa dan tegangan nominal normal setelah pemeliharaan.
+            </p>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 • Pemeliharaan Panel PHBTR – Tahap 6–10 (Pembersihan &amp; Pengukuran)</span>
+          <span>Slide 10 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 11: 04. PEMBUATAN & PEMASANGAN PENGHALANG BINATANG (7 LANGKAH)
+      ========================================================== -->
+      <section class="slide" data-slide="11">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-shield-cat"></i> 04 • Penghalang Binatang (7 Langkah)</div>
+            <h2 class="slide-title">Pembuatan &amp; Pemasangan Penghalang Binatang pada Kabel TR</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-yellow-100 text-amber-900 px-3.5 py-1.5 rounded-lg border border-yellow-300">
+            Cegah Tikus, Cicak &amp; Serangga Masuk Panel
+          </span>
+        </header>
+
+        <div class="grid grid-cols-12 gap-5 flex-1">
+          <!-- Kiri: 7 Langkah Sistematis (7 Kolom) -->
+          <div class="col-span-7 nature-card flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-list-ol text-emerald-700"></i> 7 Tahapan Perakitan &amp; Pemasangan Penghalang Binatang
+            </h3>
+            <div class="flex flex-col justify-between flex-1 gap-2 text-[14.5px]">
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-center gap-3">
+                <span class="w-6 h-6 rounded-md bg-emerald-800 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">1</span>
+                <span><strong>Menyiapkan Kabel Fasa TR Bekas:</strong> Memilih potongan konduktor aluminium TR bekas.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-center gap-3">
+                <span class="w-6 h-6 rounded-md bg-emerald-800 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">2</span>
+                <span><strong>Mengupas Sebagian Isolasi Kabel:</strong> Membuka lapisan isolasi luar secara terukur.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-center gap-3">
+                <span class="w-6 h-6 rounded-md bg-emerald-800 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">3</span>
+                <span><strong>Memisahkan &amp; Melebarkan Urat Aluminium:</strong> Mengurai helai kawat membentuk jari-jari melingkar.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-center gap-3">
+                <span class="w-6 h-6 rounded-md bg-emerald-800 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">4</span>
+                <span><strong>Memasang Jaring Pengaman:</strong> Menutup celah antar jari-jari kawat dengan jaring pelindung.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-center gap-3">
+                <span class="w-6 h-6 rounded-md bg-emerald-800 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">5</span>
+                <span><strong>Mengikat Rapat Agar Tidak Terlepas:</strong> Memastikan jaring terikat kuat terhadap angin &amp; hujan.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center gap-3">
+                <span class="w-6 h-6 rounded-md bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">6</span>
+                <span><strong>Penyerahan ke Petugas Berwenang:</strong> Dipasang pada jalur kabel TR gardu oleh teknisi PLN.</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center gap-3">
+                <span class="w-6 h-6 rounded-md bg-sky-700 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">7</span>
+                <span><strong>Merapikan Alat &amp; Area Kerja:</strong> Mengumpulkan sisa kupasan isolasi &amp; merapikan perkakas.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanan: Visualisasi SVG Penghalang Binatang Kawat Aluminium + Jaring (5 Kolom) -->
+          <div class="col-span-5 nature-card bg-emerald-950 text-white border-emerald-800 flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-yellow-400">
+              Diagram Penghalang Binatang Kabel TR
+            </h3>
+            <svg viewBox="0 0 340 245" class="w-full h-auto rounded-xl bg-emerald-900/65 p-2 border border-emerald-500/30 my-auto">
+              <!-- Box PHBTR -->
+              <rect x="242" y="18" width="78" height="106" rx="6" fill="#f7faf8" stroke="#eab308" stroke-width="2.5" />
+              <text x="281" y="66" text-anchor="middle" fill="#0b2418" font-size="11" font-weight="800">PANEL</text>
+              <text x="281" y="81" text-anchor="middle" fill="#0b2418" font-size="11" font-weight="800">PHBTR</text>
+
+              <!-- Kabel TR Menuju Panel -->
+              <path d="M18,185 Q140,162 264,124" fill="none" stroke="#1e293b" stroke-width="11" stroke-linecap="round" />
+              <path d="M18,185 Q140,162 264,124" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="6,6" />
+
+              <!-- Penghalang Binatang (Jaring + Jari-jari Konduktor Aluminium) -->
+              <g transform="translate(174, 150)">
+                <circle cx="0" cy="0" r="40" fill="#eab308" opacity="0.2" stroke="#fde047" stroke-width="1.5" stroke-dasharray="3,3" />
+                <circle cx="0" cy="0" r="26" fill="none" stroke="#86efac" stroke-width="1" stroke-dasharray="2,2" />
+                <line x1="0" y1="0" x2="-31" y2="-34" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="0" y1="0" x2="0" y2="-44" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="0" y1="0" x2="31" y2="-32" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="0" y1="0" x2="-38" y2="-8" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="0" y1="0" x2="38" y2="8" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="0" y1="0" x2="-25" y2="36" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="0" y1="0" x2="6" y2="42" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="0" y1="0" x2="30" y2="32" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round" />
+                <rect x="-9" y="-9" width="18" height="18" rx="3" fill="#eab308" />
+              </g>
+
+              <!-- Tanda Blokir Binatang -->
+              <circle cx="80" cy="146" r="16" fill="#dc2626" />
+              <line x1="70" y1="136" x2="90" y2="156" stroke="#fff" stroke-width="3" />
+              <text x="80" y="121" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="800">BLOKIR TIKUS / CICAK</text>
+              <text x="174" y="220" text-anchor="middle" fill="#fde047" font-size="10" font-weight="800">Jari-Jari Kawat Aluminium + Jaring</text>
+            </svg>
+            <p class="text-[14.5px] text-emerald-100 leading-relaxed">
+              <strong>Keunggulan:</strong> Memanfaatkan material kabel TR bekas yang ekonomis namun sangat efektif memutus jalur rambat hewan menuju panel.
+            </p>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 • Pembuatan &amp; Pemasangan Penghalang Binatang (7 Langkah)</span>
+          <span>Slide 11 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 12: 04. KEGIATAN PENDUKUNG LAPANGAN & PELAYANAN PELANGGAN
+      ========================================================== -->
+      <section class="slide" data-slide="12">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-truck-pickup"></i> 04 • Kegiatan Pendukung &amp; Pelayanan</div>
+            <h2 class="slide-title">5 Kegiatan Lapangan &amp; Pelayanan Digital PLN Mobile</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3.5 py-1.5 rounded-lg border border-emerald-300">
+            HAR • YANDAL • PLN Mobile
+          </span>
+        </header>
+
+        <div class="flex flex-col gap-4 flex-1">
+          <!-- Baris Atas: 3 Kartu -->
+          <div class="grid grid-cols-3 gap-4 flex-1">
+            <div class="nature-card border-t-4 border-t-emerald-700 flex flex-col justify-center">
+              <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl mb-2.5">
+                <i class="fa-solid fa-tree"></i>
+              </div>
+              <h3 class="font-heading text-[17px] font-extrabold text-emerald-950 mb-1.5">1. Rabas Ranting Pohon (SUTM)</h3>
+              <p class="text-[14.5px] text-slate-700 leading-relaxed">
+                Pemangkasan dahan mendekati jaringan SUTM 20 kV memakai <strong>telescopic hot stick</strong> &amp; gergaji pangkas untuk mencegah gangguan sentuh pohon.
+              </p>
+            </div>
+
+            <div class="nature-card border-t-4 border-t-yellow-500 flex flex-col justify-center">
+              <div class="w-11 h-11 rounded-xl bg-yellow-100 text-amber-800 flex items-center justify-center text-xl mb-2.5">
+                <i class="fa-solid fa-plug-circle-bolt"></i>
+              </div>
+              <h3 class="font-heading text-[17px] font-extrabold text-emerald-950 mb-1.5">2. YANDAL Penggantian MCB</h3>
+              <p class="text-[14.5px] text-slate-700 leading-relaxed">
+                Mendampingi tim Pelayanan Keandalan (YANDAL) melakukan penggantian MCB rusak/lemah pada APP pelanggan agar pasokan kembali normal.
+              </p>
+            </div>
+
+            <div class="nature-card border-t-4 border-t-emerald-700 flex flex-col justify-center">
+              <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl mb-2.5">
+                <i class="fa-solid fa-broom"></i>
+              </div>
+              <h3 class="font-heading text-[17px] font-extrabold text-emerald-950 mb-1.5">3. HAR Kubikel 20 kV Gardu</h3>
+              <p class="text-[14.5px] text-slate-700 leading-relaxed">
+                Pembersihan area ruangan gardu serta bagian luar panel kubikel 20 kV guna menjaga kebersihan dan keamanan lingkungan gardu distribusi.
+              </p>
+            </div>
+          </div>
+
+          <!-- Baris Bawah: 2 Kartu Lebar -->
+          <div class="grid grid-cols-2 gap-4 flex-1">
+            <div class="nature-card flex items-center gap-4 border-l-4 border-l-emerald-700">
+              <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl flex-shrink-0">
+                <i class="fa-solid fa-map-location-dot"></i>
+              </div>
+              <div>
+                <h3 class="font-heading text-[17.5px] font-extrabold text-emerald-950">4. Inspeksi Jaringan &amp; Pendataan Cover Trafo</h3>
+                <p class="text-[15px] text-slate-700 mt-1 leading-relaxed">
+                  Inspeksi kondisi fisik gardu &amp; pendataan kelengkapan cover bushing trafo pada <strong>Penyulang Predator</strong> dan <strong>Penyulang Wastra Indah</strong> menggunakan aplikasi <strong>Peta Aset / Cherry Map</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div class="nature-card flex items-center gap-4 border-l-4 border-l-yellow-500">
+              <div class="w-12 h-12 rounded-xl bg-yellow-100 text-amber-800 flex items-center justify-center text-2xl flex-shrink-0">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+              </div>
+              <div>
+                <h3 class="font-heading text-[17.5px] font-extrabold text-emerald-950">5. Penyambungan Baru &amp; Layanan PLN Mobile</h3>
+                <p class="text-[15px] text-slate-700 mt-1 leading-relaxed">
+                  Pemasangan baru APP, kWh meter, &amp; MCB pelanggan serta membantu pelayanan digital <strong>PLN Mobile</strong> (Pengaduan, Pasang Baru, Ubah Daya/Migrasi, &amp; Balik Nama).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 • Kegiatan Pendukung Lapangan &amp; Pelayanan Pelanggan</span>
+          <span>Slide 12 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 13: 05. HASIL & CAPAIAN PKL SERTA KOMPETENSI YANG DIPEROLEH
+      ========================================================== -->
+      <section class="slide" data-slide="13">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-chart-line"></i> 05 • Hasil, Capaian &amp; Kompetensi</div>
+            <h2 class="slide-title">Hasil Pemeliharaan &amp; 3 Pilar Kompetensi yang Diperoleh</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-emerald-950 text-yellow-300 px-3.5 py-1.5 rounded-lg">
+            100% Zero Accident
+          </span>
+        </header>
+
+        <div class="grid grid-cols-12 gap-5 flex-1">
+          <!-- Kolom Kiri: 4 Hasil & Capaian Teknis (6 Kolom) -->
+          <div class="col-span-6 nature-card border-t-4 border-t-emerald-700 flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-emerald-700"></i> 4 Hasil &amp; Capaian Teknis PKL
+            </h3>
+            <div class="flex flex-col justify-between flex-1 gap-2.5 text-[14.5px]">
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-emerald-800 text-white font-extrabold flex items-center justify-center flex-shrink-0">1</span>
+                <div>
+                  <p class="font-extrabold text-emerald-950 text-[15.5px]">Panel PHBTR Bersih &amp; Mudah Diperiksa Visual</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Bebas penumpukan debu dan kotoran sehingga inspeksi kondisi komponen berjalan cepat &amp; akurat.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-amber-600 text-white font-extrabold flex items-center justify-center flex-shrink-0">2</span>
+                <div>
+                  <p class="font-extrabold text-amber-950 text-[15.5px]">Kontak NH Fuse &amp; Busbar Terawat Minim Panas Lebih</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Pisau kontak NH Fuse bersih &amp; terlapisi <em>grease</em> guna menurunkan resistansi kontak serta mencegah <em>overheating</em>.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-emerald-800 text-white font-extrabold flex items-center justify-center flex-shrink-0">3</span>
+                <div>
+                  <p class="font-extrabold text-emerald-950 text-[15.5px]">Celah Kabel TR Terlindungi Penghalang Binatang</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Terpasangnya jaring &amp; jari-jari aluminium penghalang binatang meminimalkan risiko hubung singkat akibat hewan.</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-sky-50/90 border border-sky-200 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-sky-700 text-white font-extrabold flex items-center justify-center flex-shrink-0">4</span>
+                <div>
+                  <p class="font-extrabold text-sky-950 text-[15.5px]">Keandalan &amp; Kontinuitas Pasokan Listrik Terjaga</p>
+                  <p class="text-slate-700 mt-0.5 leading-snug">Parameter arus &amp; tegangan terukur normal serta pendataan aset gardu mendukung keandalan ULP Batu.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: 3 Pilar Kompetensi yang Diperoleh (6 Kolom) -->
+          <div class="col-span-6 nature-card border-t-4 border-t-yellow-500 bg-emerald-950 text-white flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-yellow-400 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap"></i> 3 Pilar Kompetensi yang Diperoleh
+            </h3>
+
+            <div class="flex flex-col justify-between flex-1 gap-3 text-[15px]">
+              <div class="p-4 rounded-xl bg-white/10 border border-emerald-400/25 flex flex-col justify-center">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded bg-yellow-400 text-emerald-950 font-extrabold text-xs">PILAR 1</span>
+                  <h4 class="font-heading text-[16.5px] font-extrabold text-white">Pengetahuan Teknis (Knowledge)</h4>
+                </div>
+                <p class="text-emerald-100 leading-relaxed">
+                  Memahami sistem distribusi tenaga listrik TM/TR, konstruksi &amp; fungsi 12 komponen panel PHBTR, serta prosedur K3L PLN.
+                </p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-white/10 border border-emerald-400/25 flex flex-col justify-center">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded bg-yellow-400 text-emerald-950 font-extrabold text-xs">PILAR 2</span>
+                  <h4 class="font-heading text-[16.5px] font-extrabold text-white">Keterampilan Teknis (Hard Skills)</h4>
+                </div>
+                <p class="text-emerald-100 leading-relaxed">
+                  Terampil membersihkan panel PHBTR, pelumasan NH Fuse, perakitan penghalang binatang, &amp; penggunaan tang ampere/voltmeter.
+                </p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-white/10 border border-emerald-400/25 flex flex-col justify-center">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded bg-yellow-400 text-emerald-950 font-extrabold text-xs">PILAR 3</span>
+                  <h4 class="font-heading text-[16.5px] font-extrabold text-white">Sikap &amp; Soft Skills Profesional</h4>
+                </div>
+                <p class="text-emerald-100 leading-relaxed">
+                  Terbentuknya disiplin tinggi terhadap prosedur K3, kerja sama tim yang solid di lapangan, serta komunikasi ramah dalam pelayanan pelanggan.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 • Hasil &amp; Capaian PKL serta Kompetensi yang Diperoleh</span>
+          <span>Slide 13 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 14: 06. KENDALA TEKNIS PHBTR & KENDALA PELAKSANAAN PKL BESERTA SOLUSI
+      ========================================================== -->
+      <section class="slide" data-slide="14">
+        <header class="slide-header">
+          <div>
+            <div class="kicker-badge"><i class="fa-solid fa-wrench"></i> 06 • Kendala &amp; Solusi Lapangan</div>
+            <h2 class="slide-title">Kendala Teknis PHBTR &amp; Kendala Pelaksanaan PKL Beserta Solusinya</h2>
+          </div>
+          <span class="text-xs font-extrabold bg-emerald-950 text-yellow-300 px-3.5 py-1.5 rounded-lg">
+            Evaluasi Teknis &amp; Operasional PKL
+          </span>
+        </header>
+
+        <div class="grid grid-cols-12 gap-5 flex-1">
+          <!-- Bagian A: Kendala Teknis Pemeliharaan PHBTR & Solusi (7 Kolom) -->
+          <div class="col-span-7 nature-card border-t-4 border-t-emerald-700 flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-emerald-950 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-bolt text-emerald-700"></i> A. Kendala Teknis Pemeliharaan PHBTR &amp; Solusi
+            </h3>
+
+            <div class="flex flex-col justify-between flex-1 gap-2 text-[14px]">
+              <div class="p-2.5 rounded-xl bg-emerald-50/85 border border-emerald-200">
+                <p class="font-extrabold text-emerald-950">1. Penumpukan Debu &amp; Kotoran Membandel di Panel</p>
+                <p class="text-slate-700 mt-0.5"><strong class="text-emerald-800">Solusi:</strong> Pembersihan teliti bertahap dengan kuas khusus, capi/lap bersih, &amp; <em>grease</em> standar.</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-amber-50/85 border border-amber-200">
+                <p class="font-extrabold text-amber-950">2. Celah Masuk Binatang pada Jalur Kabel PHBTR</p>
+                <p class="text-slate-700 mt-0.5"><strong class="text-amber-800">Solusi:</strong> Identifikasi titik celah &amp; pemasangan penghalang binatang berjaring dari kabel TR bekas.</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-emerald-50/85 border border-emerald-200">
+                <p class="font-extrabold text-emerald-950">3. Keterbatasan Ruang Gerak di Sekitar Gardu</p>
+                <p class="text-slate-700 mt-0.5"><strong class="text-emerald-800">Solusi:</strong> Penataan alat kerja teratur sebelum bekerja &amp; menjaga kerapian area gardu.</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-amber-50/85 border border-amber-200">
+                <p class="font-extrabold text-amber-950">4. Posisi Komponen Dalam Panel Sempit / Sulit Dijangkau</p>
+                <p class="text-slate-700 mt-0.5"><strong class="text-amber-800">Solusi:</strong> Pemeriksaan cermat memakai perkakas sesuai serta arahan pembimbing lapangan.</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-emerald-50/85 border border-emerald-200">
+                <p class="font-extrabold text-emerald-950">5. Risiko Tegangan Listrik &amp; Kepatuhan K3</p>
+                <p class="text-slate-700 mt-0.5"><strong class="text-emerald-800">Solusi:</strong> Briefing K3 wajib, APD lengkap, &amp; eksekusi bagian bertegangan khusus petugas PLN berwenang.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian B: Kendala Pelaksanaan Kegiatan PKL Secara Umum & Solusi (5 Kolom) -->
+          <div class="col-span-5 nature-card border-t-4 border-t-yellow-500 bg-emerald-950 text-white flex flex-col justify-between h-full">
+            <h3 class="font-heading text-lg font-extrabold text-yellow-400 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-clipboard-list"></i> B. Kendala Saat PKL &amp; Solusi
+            </h3>
+
+            <div class="flex flex-col justify-between flex-1 gap-3 text-[14.5px]">
+              <div class="p-3.5 rounded-xl bg-white/10 border border-emerald-400/25 flex flex-col justify-center">
+                <p class="font-extrabold text-yellow-300 text-[15.5px]">1. Kendala Sistem &amp; Input Layanan PLN Mobile</p>
+                <p class="text-emerald-100 mt-1 leading-snug">
+                  <strong class="text-white">Solusi:</strong> Pendampingan pengisian data pengaduan/migrasi, verifikasi ID Pelanggan, &amp; koordinasi langsung dengan staf pelayanan pelanggan.
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-white/10 border border-emerald-400/25 flex flex-col justify-center">
+                <p class="font-extrabold text-yellow-300 text-[15.5px]">2. Medan Pegunungan &amp; Cuaca Wilayah Batu</p>
+                <p class="text-emerald-100 mt-1 leading-snug">
+                  <strong class="text-white">Solusi:</strong> Penjadwalan prioritas saat inspeksi Penyulang Predator/Wastra Indah &amp; rabas pohon menggunakan <em>telescopic hot stick</em> serta APD lengkap.
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-white/10 border border-emerald-400/25 flex flex-col justify-center">
+                <p class="font-extrabold text-yellow-300 text-[15.5px]">3. Adaptasi Teori Sekolah ke SOP Industri</p>
+                <p class="text-emerald-100 mt-1 leading-snug">
+                  <strong class="text-white">Solusi:</strong> Bimbingan bertahap oleh pembimbing industri (<strong>Muh Nursyam</strong>), aktif bertanya saat briefing, &amp; penerapan budaya kerja <strong>AKHLAK</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 • Kendala Teknis PHBTR &amp; Kendala Pelaksanaan PKL Beserta Solusinya</span>
+          <span>Slide 14 / 15</span>
+        </footer>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 15: 07. KESIMPULAN, SARAN & PENUTUP SESI TANYA JAWAB
+      ========================================================== -->
+      <section class="slide slide-dark" data-slide="15">
+        <!-- Siluet Pegunungan Batu -->
+        <svg viewBox="0 0 1280 230" class="absolute bottom-0 left-0 w-full pointer-events-none opacity-30" preserveAspectRatio="none">
+          <path d="M0,230 L0,145 Q240,65 480,135 T960,95 T1280,130 L1280,230 Z" fill="#235d3a" />
+          <path d="M0,230 L0,185 Q320,125 640,180 T1280,155 L1280,230 Z" fill="#07160f" />
+        </svg>
+
+        <div class="relative z-10 flex flex-col justify-between h-full">
+          <div class="flex items-center justify-between">
+            <div class="inline-flex items-center gap-2 bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
+              <i class="fa-solid fa-flag-checkered"></i> 07 • Kesimpulan, Saran &amp; Penutup
+            </div>
+            <span class="text-xs font-extrabold text-emerald-200 bg-white/10 px-3.5 py-1.5 rounded-full border border-emerald-400/25">
+              PT PLN (Persero) UP3 Malang – ULP Batu
+            </span>
+          </div>
+
+          <!-- Grid Kesimpulan & Saran -->
+          <div class="grid grid-cols-12 gap-5 flex-1 my-3">
+            <!-- 3 Poin Kesimpulan Utama -->
+            <div class="col-span-6 bg-white/10 backdrop-blur-sm border border-emerald-300/25 rounded-2xl p-5 flex flex-col justify-between">
+              <h3 class="font-heading text-xl font-extrabold text-yellow-400 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-check"></i> 3 Poin Kesimpulan Utama
+              </h3>
+              <ul class="space-y-3 text-[15.5px] text-emerald-50 leading-relaxed my-auto">
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded bg-yellow-400 text-emerald-950 font-extrabold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                  <span>Pemeliharaan preventif PHBTR (pembersihan panel, pelumasan NH Fuse, &amp; penghalang binatang) efektif mencegah gangguan dan menjaga keandalan jaringan ULP Batu.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded bg-yellow-400 text-emerald-950 font-extrabold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                  <span>Kedisiplinan prosedur K3, <em>safety briefing</em>, APD standar, dan pembagian wewenang kerja menjamin keselamatan kerja (<em>Zero Accident</em>).</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded bg-yellow-400 text-emerald-950 font-extrabold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                  <span>Pelaksanaan PKL meningkatkan kompetensi teknis distribusi tenaga listrik, pelayanan pelanggan, serta kesiapan kerja lulusan TITL SMKN 1 Singosari.</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Saran Terarah -->
+            <div class="col-span-6 bg-white/10 backdrop-blur-sm border border-emerald-300/25 rounded-2xl p-5 flex flex-col justify-between">
+              <h3 class="font-heading text-xl font-extrabold text-yellow-400 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-comment-dots"></i> Saran Konstruktif
+              </h3>
+              <ul class="space-y-3 text-[15.5px] text-emerald-50 leading-relaxed my-auto">
+                <li class="flex items-start gap-3">
+                  <span class="text-yellow-400 font-extrabold text-lg leading-none">•</span>
+                  <span><strong>Perusahaan (PLN ULP Batu):</strong> Mempertahankan jadwal pemeliharaan berkala PHBTR dan pengecekan rutin penghalang binatang di seluruh gardu distribusi.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-yellow-400 font-extrabold text-lg leading-none">•</span>
+                  <span><strong>Sekolah (SMKN 1 Singosari):</strong> Memperbanyak praktik instalasi jaringan distribusi TR/TM &amp; pengoperasian alat ukur sebelum penerjunan PKL.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="text-yellow-400 font-extrabold text-lg leading-none">•</span>
+                  <span><strong>Siswa PKL:</strong> Selalu mengutamakan keselamatan K3, aktif bertanya, dan menjaga sikap disiplin serta profesionalisme di lingkungan industri.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Kartu Penutup Resmi & Sesi Tanya Jawab -->
+          <div class="bg-emerald-950/90 border-2 border-yellow-400/60 rounded-2xl px-6 py-4 flex items-center justify-between gap-4 shadow-xl">
+            <div>
+              <p class="font-heading text-2xl font-extrabold text-white">
+                Terima Kasih — <span class="text-yellow-400">Sesi Tanya Jawab</span>
+              </p>
+              <p class="text-sm text-emerald-200 mt-0.5">
+                <strong>Ken Arya Verisqo Lingga</strong> (NIS 24309/072.049) • Pembimbing: <strong>Desy Eva Riawati, S.T., M.Pd.</strong> &amp; <strong>Muh Nursyam</strong>
+              </p>
+            </div>
+            <div class="bg-yellow-400 text-emerald-950 font-extrabold px-5 py-2.5 rounded-xl text-[15px] shadow flex items-center gap-2 flex-shrink-0">
+              <i class="fa-solid fa-clock"></i>
+              <span>Alokasi Waktu: 5 Menit</span>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span>PT PLN (Persero) UP3 Malang – ULP Batu • Laporan PKL 2026</span>
+            <span>Slide 15 / 15</span>
+          </footer>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM CONTROL BAR (OTOMATIS HILANG SAAT FULLSCREEN) -->
+  <nav id="bottom-bar" aria-label="Navigasi Presentasi">
+    <div class="flex items-center gap-2.5">
+      <button id="btn-prev" class="nav-btn" title="Slide Sebelumnya (Panah Kiri)">
+        <i class="fa-solid fa-chevron-left"></i>
+        <span class="hidden sm:inline">Prev</span>
+      </button>
+      <button id="btn-next" class="nav-btn" title="Slide Selanjutnya (Panah Kanan / Spasi)">
+        <span class="hidden sm:inline">Next</span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <span id="slide-counter" class="ml-2 text-sm font-extrabold text-yellow-400 tracking-wide">
+        1 / 15
+      </span>
+    </div>
+
+    <!-- Indikator Titik 15 Slide -->
+    <div id="dots-wrapper" class="hidden lg:flex items-center gap-1.5"></div>
+
+    <!-- Tombol Fullscreen & Print / PDF -->
+    <div class="flex items-center gap-2.5">
+      <button id="btn-fullscreen" class="nav-btn" title="Mode Fullscreen: Hanya Tampilan PPT 16:9 (Tombol F)">
+        <i class="fa-solid fa-expand"></i>
+        <span>Fullscreen</span>
+      </button>
+      <button id="btn-print" class="nav-btn nav-btn-gold" title="Cetak atau Simpan PDF 16:9 (15 Halaman)">
+        <i class="fa-solid fa-file-pdf"></i>
+        <span>Print / PDF</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      const stageContainer = document.getElementById('stage-container');
+      const pptCanvas = document.getElementById('ppt-canvas');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const btnPrint = document.getElementById('btn-print');
+      const slideCounter = document.getElementById('slide-counter');
+      const dotsWrapper = document.getElementById('dots-wrapper');
+      const fsClickPrev = document.getElementById('fs-click-prev');
+      const fsClickNext = document.getElementById('fs-click-next');
+
+      // Buat 15 indikator titik slide
+      slides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot-btn' + (idx === 0 ? ' active' : '');
+        dot.setAttribute('aria-label', `Slide ${idx + 1}`);
+        dot.addEventListener('click', () => goToSlide(idx));
+        dotsWrapper.appendChild(dot);
+      });
+
+      const dots = Array.from(dotsWrapper.querySelectorAll('.dot-btn'));
+
+      // Pindah ke slide tertentu
+      function goToSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        slides[currentIndex].classList.remove('active');
+        dots[currentIndex].classList.remove('active');
+
+        currentIndex = index;
+
+        slides[currentIndex].classList.add('active');
+        dots[currentIndex].classList.add('active');
+
+        slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === totalSlides - 1;
+      }
+
+      // Cek status fullscreen
+      function isFullscreenActive() {
+        return Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement ||
+          document.body.classList.contains('is-fullscreen')
+        );
+      }
+
+      // Skalakan kanvas 1280x720 (16:9) agar pas penuh di layar saat fullscreen maupun windowed
+      function updateCanvasScale() {
+        const fs = isFullscreenActive();
+        const availW = fs ? window.innerWidth : Math.max(stageContainer.clientWidth - 24, 300);
+        const availH = fs ? window.innerHeight : Math.max(stageContainer.clientHeight - 24, 180);
+
+        const scaleX = availW / 1280;
+        const scaleY = availH / 720;
+        const scale = Math.min(scaleX, scaleY);
+
+        pptCanvas.style.transform = `scale(${scale})`;
+      }
+
+      // Sinkronisasi kelas fullscreen
+      function handleFullscreenStateChange() {
+        const nativeFs = Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement
+        );
+
+        if (nativeFs) {
+          document.body.classList.add('is-fullscreen');
+        } else {
+          document.body.classList.remove('is-fullscreen');
+        }
+
+        updateCanvasScale();
+        setTimeout(updateCanvasScale, 60);
+        setTimeout(updateCanvasScale, 180);
+      }
+
+      // Masuk / keluar mode Fullscreen (Hanya PPT 16:9)
+      function toggleFullscreen() {
+        const docEl = document.documentElement;
+        const nativeFs = Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement
+        );
+
+        if (!nativeFs && !document.body.classList.contains('is-fullscreen')) {
+          const reqFs =
+            docEl.requestFullscreen ||
+            docEl.webkitRequestFullscreen ||
+            docEl.mozRequestFullScreen ||
+            docEl.msRequestFullscreen;
+
+          if (reqFs) {
+            reqFs.call(docEl).catch(() => {
+              document.body.classList.add('is-fullscreen');
+              updateCanvasScale();
+            });
+          } else {
+            document.body.classList.add('is-fullscreen');
+            updateCanvasScale();
+          }
+        } else {
+          const exitFs =
+            document.exitFullscreen ||
+            document.webkitExitFullscreen ||
+            document.mozCancelFullScreen ||
+            document.msExitFullscreen;
+
+          document.body.classList.remove('is-fullscreen');
+          if (nativeFs && exitFs) {
+            exitFs.call(document).catch(() => {});
+          }
+          updateCanvasScale();
+        }
+      }
+
+      // Event Listeners Tombol
+      btnPrev.addEventListener('click', () => goToSlide(currentIndex - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentIndex + 1));
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+      btnPrint.addEventListener('click', () => window.print());
+
+      // Klik tepi kiri/kanan pada mode fullscreen
+      fsClickPrev.addEventListener('click', () => goToSlide(currentIndex - 1));
+      fsClickNext.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      // Navigasi Keyboard
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentIndex - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToSlide(totalSlides - 1);
+        } else if (e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          toggleFullscreen();
+        } else if (e.key === 'Escape' && document.body.classList.contains('is-fullscreen')) {
+          document.body.classList.remove('is-fullscreen');
+          updateCanvasScale();
+        }
+      });
+
+      // Navigasi Swipe Layar Sentuh
+      let touchStartX = 0;
+      stageContainer.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      stageContainer.addEventListener('touchend', (e) => {
+        const diffX = touchStartX - e.changedTouches[0].screenX;
+        if (Math.abs(diffX) > 45) {
+          if (diffX > 0) goToSlide(currentIndex + 1);
+          else goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => updateCanvasScale());
+        ro.observe(stageContainer);
+        ro.observe(document.body);
+      }
+
+      document.addEventListener('fullscreenchange', handleFullscreenStateChange);
+      document.addEventListener('webkitfullscreenchange', handleFullscreenStateChange);
+      document.addEventListener('mozfullscreenchange', handleFullscreenStateChange);
+      document.addEventListener('MSFullscreenChange', handleFullscreenStateChange);
+
+      window.addEventListener('resize', updateCanvasScale);
+      window.addEventListener('load', () => {
+        goToSlide(0);
+        updateCanvasScale();
+      });
+
+      updateCanvasScale();
+    })();
+  </script>
+</body>
+</html>
